@@ -37,13 +37,16 @@ jobs:
         run: |
           UF="${{ github.event.inputs.uf }}"; ARG=""; [ -n "$UF" ] && ARG="--uf $UF"
           if [ "${{ github.event.inputs.forcar }}" = "sim" ]; then python atualizar.py --minutos 170 --forcar $ARG; else python atualizar.py --minutos 170 $ARG; fi
+      - name: Conferir os números (auditoria automática)
+        if: always()
+        run: python auditoria.py || true
       - name: Publicar
         if: always()
         run: |
           git config user.name  "robo-quanto-custa"
           git config user.email "actions@users.noreply.github.com"
           mkdir -p docs/dados dados_brutos
-          git add docs/dados dados_brutos
+          git add docs/dados dados_brutos AUDITORIA.md auditoria.json
           if ! git diff --cached --quiet; then
             git commit -m "estaduais: dados de $(date -u +%Y-%m-%d)"
             # tenta salvar até 5 vezes (o GitHub recusa se outro envio chegou no mesmo instante)
