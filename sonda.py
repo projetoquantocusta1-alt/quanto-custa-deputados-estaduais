@@ -20,7 +20,7 @@ import urllib3.util.connection as _conn
 _conn.allowed_gai_family = lambda: socket.AF_INET
 
 UA = "ProjetoQuantoCusta/1.0 (painel de transparencia com dados abertos)"
-PALAVRAS = re.compile(r"despesa|verba|gabinete|cota|csv|json|xml|api|download|dados.?abertos|parlamentar|deputad", re.I)
+PALAVRAS = re.compile(r"despesa|verba|gabinete|cota|csv|json|xml|api|download|dados.?abertos|parlamentar|deputad|transpar|indeniz|reembols|exerc[ií]cio|presta", re.I)
 
 
 def resumo_json(obj, prof=0, limite=3):
