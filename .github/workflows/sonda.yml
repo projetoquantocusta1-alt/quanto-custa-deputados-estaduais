@@ -1,0 +1,28 @@
+name: Sonda (diagnóstico de portais)
+
+# Roda a sonda de leitura em portais de assembleias, para descobrir como coletar.
+# Disparo manual apenas. Não grava nada no repositório.
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "URLs separadas por espaço"
+        required: true
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: Sondar
+        run: python sonda.py ${{ github.event.inputs.urls }}
