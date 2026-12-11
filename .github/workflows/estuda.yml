@@ -1,0 +1,25 @@
+name: Estuda SC (diagnóstico)
+
+on:
+  workflow_dispatch:
+    inputs:
+      anos:
+        description: "Anos separados por espaço (vazio = 2026 2023)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  estudar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: Estudar
+        run: python estuda_sc.py ${{ github.event.inputs.anos }}
