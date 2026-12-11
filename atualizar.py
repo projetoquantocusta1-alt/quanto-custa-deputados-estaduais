@@ -32,7 +32,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import config
-from coletor import alba, alece, almg, alrn, http, ipca
+from coletor import alba, alece, alesc, almg, alrn, http, ipca
 from coletor.privacidade import limpar_json
 
 RAIZ = Path(__file__).parent
@@ -586,6 +586,75 @@ def meses_mg() -> list[dict]:
             for (ano, mes), vdp in sorted(por_mes.items())]
 
 
+# ------------------------------------------------------------------ Santa Catarina (ALESC)
+B_SC = BRUTOS_RAIZ / "sc"
+
+
+def coletar_sc(hoje: date, limite_s: float, forcar: bool = False) -> int:
+    """Baixa o CSV anual da verba de gabinete da ALESC (um arquivo por ano). Anos fechados são baixados uma vez
+    (ou com --forcar); o ano corrente é sempre rebaixado. O cadastro de deputados sai das próprias contas
+    (coluna 'Conta' = o gabinete de cada deputado)."""
+    t0, feitos = time.time(), 0
+    for ano in range(config.CASAS["sc"]["desde"], hoje.year + 1):
+        if time.time() - t0 > limite_s:
+            log.warning("SC: tempo esgotado; o resto fica para a próxima execução")
+            break
+        arq = B_SC / "anos" / f"{ano}.json"
+        if arq.exists() and not forcar and ano < hoje.year:
+            continue
+        try:
+            linhas = alesc.linhas_do_ano(alesc.baixar_ano(ano), ano)
+        except http.SiteForaDoAr as e:
+            log.error("SC: %s", e)
+            break
+        except Exception as e:  # noqa: BLE001
+            log.warning("SC %d: CSV falhou (%s)", ano, e)
+            continue
+        velho = ler(arq)
+        if not linhas and velho and velho.get("linhas"):
+            log.warning("SC %d: veio vazio agora, mas já tinha dados; mantém o anterior", ano)
+            continue
+        gravar(arq, {"ano": ano, "baixado_em": hoje.isoformat(), "linhas": linhas})
+        feitos += 1
+        log.info("SC %d: %d lançamentos (R$ %.2f)", ano, len(linhas), sum(x["valor"] for x in linhas))
+    # cadastro a partir das contas vistas em todos os anos (atual = quem aparece no ano corrente)
+    cad = ler(B_SC / "cadastro.json", {}) or {}
+    atuais = {alece.chave(ln["conta"]) for ln in (ler(B_SC / "anos" / f"{hoje.year}.json", {}) or {}).get("linhas", [])}
+    for arqa in sorted((B_SC / "anos").glob("*.json")):
+        for ln in (ler(arqa) or {}).get("linhas", []):
+            k = alece.chave(ln["conta"])
+            if not k:
+                continue
+            x = cad.get(k, {})
+            x["nome"] = ln["conta"]
+            x["slug"] = x.get("slug") or slug(ln["conta"])
+            x["visto_em"] = hoje.isoformat()
+            cad[k] = x
+    for k, x in cad.items():
+        x["atual"] = k in atuais
+    gravar(B_SC / "cadastro.json", cad)
+    log.info("SC: cadastro com %d gabinetes (%d atuais)", len(cad), len(atuais))
+    return feitos
+
+
+def meses_sc() -> list[dict]:
+    """Lançamentos de SC no formato comum (sem folha). Agrupa por mês da 'Data de Referência'."""
+    por_mes: dict[tuple, list] = defaultdict(list)
+    for arqa in sorted((B_SC / "anos").glob("*.json")):
+        for ln in (ler(arqa) or {}).get("linhas", []):
+            a, m = ln["ano"], ln["mes"]
+            desc = ln.get("descricao") or alesc.categoria(ln["verba"])
+            if ln.get("trecho"):
+                desc = f"{desc} · {ln['trecho']}"
+            por_mes[(a, m)].append(
+                {"deputado": ln["conta"], "periodo": f"{a}-{m:02d}", "empenho": "",
+                 "descricao": desc, "doc": "", "tipo": "?",
+                 "credor": ln.get("favorecido", ""), "valor": ln["valor"],
+                 "categoria": alesc.categoria(ln["verba"])})
+    return [{"ano": a, "mes": m, "vdp": vdp, "recusadas": [], "folha": {"deputados": [], "categorias": {}}}
+            for (a, m), vdp in sorted(por_mes.items())]
+
+
 # ------------------------------------------------------------------ montagem
 def meses_ce() -> list[dict]:
     return [d for p in sorted((BRUTOS / "meses").glob("*.json")) if (d := ler(p))]
@@ -788,7 +857,7 @@ def main(argv=None):
     ap.add_argument("--so-montar", action="store_true")
     ap.add_argument("--forcar", action="store_true", help="baixa de novo todos os meses")
     ap.add_argument("--minutos", type=float, default=90)
-    ap.add_argument("--uf", default="todas", help="ce, ba, rn, mg ou todas")
+    ap.add_argument("--uf", default="todas", help="ce, ba, rn, mg, sc ou todas")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     hoje = date.today()
@@ -821,6 +890,10 @@ def main(argv=None):
                     atualizar_cadastro_mg()
                     coletar_mg(hoje, resta, args.forcar)
                 montar(hoje, "mg", meses_mg())
+            elif uf == "sc":
+                if not args.so_montar:
+                    coletar_sc(hoje, resta, args.forcar)
+                montar(hoje, "sc", meses_sc())
         except Exception:  # noqa: BLE001
             log.error("%s: falhou; os outros estados seguem", uf.upper())
             traceback.print_exc()

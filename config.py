@@ -130,6 +130,36 @@ ALMG = {
     "perfil": "https://www.almg.gov.br/transparencia/prestacao-de-contas/deputados/verba-indenizatoria/detalhe.html?id={slug}",
 }
 
+# --- Santa Catarina (ALESC) ---
+# A ALESC publica, em dados abertos, um CSV por ano da verba de gabinete nota a nota (desde 2011). Colunas:
+# Verba (categoria), Descrição, Conta (o gabinete do deputado), Favorecido (fornecedor, SEM CNPJ), Trecho (viagens),
+# Data de Referência e Valor (formato brasileiro). Não há folha nominal nem CNPJ do fornecedor nesse arquivo.
+ALESC = {
+    "uf": "SC",
+    "nome": "Assembleia Legislativa de Santa Catarina",
+    "sigla": "Alesc",
+    "csv": "https://transparencia.alesc.sc.gov.br/gabinetes-parlamentares/csv/{ano}",
+    "dados_abertos": "https://transparencia.alesc.sc.gov.br/gabinetes-parlamentares/dados-abertos",
+    "deputados": "https://transparencia.alesc.sc.gov.br/deputados",
+    "site": "https://transparencia.alesc.sc.gov.br",
+}
+
+# Categorias da verba de gabinete da ALESC (coluna "Verba", em maiúsculas sem acento -> nome curto).
+CATEGORIAS_ALESC = {
+    "DIARIAS": "Diárias",
+    "VEICULOS": "Locação de veículos",
+    "REEMBOLSOS": "Reembolsos",
+    "PASSAGENS": "Passagens",
+    "ALUGUEL": "Aluguel de imóvel / escritório",
+    "TELEFONE": "Telefone e internet",
+    "ALMOXARIFADO": "Material (almoxarifado)",
+    "COMBUSTIVEIS": "Combustíveis",
+    "CORRESPONDENCIA TELEGRAMA": "Correspondência",
+    "ASSINATURA DE TV A CABO": "Assinatura de TV a cabo",
+    "GRAFICA": "Gráfica",
+    "INSCRICAO": "Inscrições (cursos e eventos)",
+}
+
 
 # Estados publicados no site (ordem do seletor). "limite" explica por que os dados começam no ano "desde".
 CASAS = {
@@ -179,5 +209,18 @@ CASAS = {
                    "mesmo período. A Assembleia de Minas publica a verba indenizatória nota a nota, com fornecedor e "
                    "valor, mas não a folha de pagamento com o salário de cada deputado; por isso mostramos a verba e o "
                    "subsídio fixado em lei (hoje, R$ 34.774,64 por mês, o teto de 75% do salário do deputado federal)."),
+    },
+    "sc": {
+        "uf": "SC", "estado": "Santa Catarina", "do_estado": "de Santa Catarina", "nome": ALESC["nome"],
+        "sigla": "Alesc", "vagas": 40, "desde": 2023, "salario": False,
+        "verba": "Verba de gabinete", "verba_curta": "Verba de gabinete",
+        "perfil": ALESC["deputados"],   # sem {slug}: a ficha aponta para a página geral de deputados
+        "fontes": {"verba": ALESC["dados_abertos"], "deputados": ALESC["deputados"]},
+        "limite": ("Dados desde janeiro de 2023, início da legislatura atual, para comparar com os outros estados no "
+                   "mesmo período (a ALESC publica a verba de gabinete em dados abertos desde 2011). A Assembleia de "
+                   "Santa Catarina divulga a verba de gabinete nota a nota — categoria, fornecedor, data e valor —, "
+                   "mas não o CNPJ do fornecedor nem a folha de pagamento com o salário de cada deputado; por isso "
+                   "mostramos só a verba de gabinete. Cada 'conta' é o gabinete de um deputado; como há suplentes que "
+                   "assumiram durante o mandato, aparecem mais nomes do que as 40 cadeiras."),
     },
 }
