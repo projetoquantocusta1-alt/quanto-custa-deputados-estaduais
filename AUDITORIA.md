@@ -12,7 +12,7 @@ _Nada. Nenhuma conta deixou de fechar._
 
 ## 🟡 Diferenças esperadas (normais, não são erro)
 
-- **todos · estornos** — 2429 nota(s) negativa(s) — devoluções/estornos, normais; já descontadas dos totais
+- **todos · estornos** — 2436 nota(s) negativa(s) — devoluções/estornos, normais; já descontadas dos totais
 
 ## 🟢 Checagens que passaram
 
