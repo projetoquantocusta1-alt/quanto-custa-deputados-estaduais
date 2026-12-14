@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=3">
 <link rel="stylesheet" href="tema.css?v=4">
-<link rel="stylesheet" href="estaduais.css?v=6">
+<link rel="stylesheet" href="estaduais.css?v=7">
 <link rel="stylesheet" href="marca/tokens.css?v=1">
 <link rel="stylesheet" href="marca/marca.css?v=1">
 </head>
@@ -59,12 +59,24 @@
         <p class="selo">Transparência independente · dados oficiais das Assembleias Legislativas</p>
         <h1>Quanto custa um deputado estadual?</h1>
         <p class="hero-sub">Veja quanto cada deputado estadual custa em salário e na verba de gabinete, nota a nota.</p>
+        <form class="busca-grande" id="i-busca-form" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="i-busca" type="search" list="i-busca-lista" placeholder="Nome do deputado estadual" autocomplete="off" aria-label="Pesquisar deputado estadual">
+          <datalist id="i-busca-lista"></datalist>
+          <button type="submit">Buscar</button>
+        </form>
         <p class="coleta-aviso"><span class="vis-ponto" aria-hidden="true"></span><span>Os dados estão sendo coletados estado por estado. <b>Por enquanto: <span id="estados-lista">Ceará</span></b>. Escolha o estado no alto da página.</span></p>
-        <p class="limite-anos" id="limite-anos"></p>
         <p class="destaque-rot" id="i-rot"></p>
         <div class="destaque-valor" id="i-total">—</div>
         <p class="extenso" id="i-ext"></p>
         <p class="destaque-nota" id="i-nota"></p>
+        <div class="contador-linha" id="i-contador" aria-live="off" hidden>
+          <div><span>por segundo</span><b id="ic-seg">—</b></div>
+          <div><span>por dia</span><b id="ic-dia">—</b></div>
+          <div><span>previsão para o ano</span><b id="ic-prev">—</b></div>
+          <div><span>deputados no período</span><b id="ic-dep">—</b></div>
+        </div>
+        <details class="saiba-estados"><summary>Como lemos os dados de cada estado</summary><div id="limite-anos"></div></details>
       </div>
       <div class="kpis" id="i-kpis"></div>
       <div class="grade">
@@ -171,7 +183,7 @@
 <script src="vendor/chart.umd.js"></script>
 <script src="boasvindas.js?v=2" data-site="e"></script>
 <script src="cartao.js?v=7"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <!-- contador de visitas sem cookies e sem dados pessoais (GoatCounter) -->
 <script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>/* número de visitas: selo no topo (ou no rodapé, se a página não tiver selo); some se o GoatCounter não responder */

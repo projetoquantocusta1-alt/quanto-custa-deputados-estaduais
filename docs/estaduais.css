@@ -56,3 +56,13 @@ details.equipe summary { cursor: pointer; font-weight: 700; color: #2463A6; }
 /* limite de anos por estado */
 .limite-anos { max-width: 640px; margin: 0 auto 16px; font-size: 13.5px; line-height: 1.5; color: var(--muted); text-align: center; }
 .limite-anos b { color: var(--ink); }
+
+/* "Como lemos os dados de cada estado": detalhe recolhível no hero (não poluir o meio) */
+.saiba-estados { max-width: 760px; margin: 16px auto 0; }
+.saiba-estados > summary { cursor: pointer; list-style: none; text-align: center; font-size: 13.5px; color: var(--muted); }
+.saiba-estados > summary::-webkit-details-marker { display: none; }
+.saiba-estados > summary::before { content: "ⓘ "; }
+.saiba-estados > summary:hover { color: var(--ink); }
+.saiba-estados[open] > summary { margin-bottom: 10px; }
+.saiba-estados #limite-anos { font-size: 13px; line-height: 1.6; color: var(--muted); text-align: left; }
+.saiba-estados #limite-anos b { color: var(--ink); }

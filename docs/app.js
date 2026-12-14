@@ -125,10 +125,19 @@ async function rInicio() {
       $("#i-total").textContent = brl(v); $("#i-ext").textContent = porExtenso(v);
       if (E.pag === "inicio") E.tick = requestAnimationFrame(passo); };
     passo();
-    $("#i-nota").innerHTML = `${esc(nota)}<br><span class="ritmo">O valor avança em tempo real, no ritmo previsto: <b>+${brl(porSeg, 2)} por segundo</b> · ${curto(porSeg * 86400)} por dia · previsão para ${r.ano}: <b>${curto(T + rest)}</b> (estimativa)</span>`;
+    $("#i-nota").textContent = nota;
+    $("#ic-seg").textContent = "+" + brl(porSeg, 2);
+    $("#ic-dia").textContent = curto(porSeg * 86400);
+    $("#ic-prev").textContent = curto(T + rest);
+    $("#ic-dep").textContent = nf(D.length);
+    $("#i-contador").hidden = false;
   } else {
     $("#i-total").textContent = brl(T); $("#i-ext").textContent = porExtenso(T); $("#i-nota").textContent = nota;
+    $("#i-contador").hidden = true;
   }
+  // busca grande do topo: sugestões com os nomes do recorte atual
+  $("#i-busca-lista").innerHTML = [...new Map(D.map((d) => [d.nome, d])).values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt")).slice(0, 500)
+    .map((d) => `<option value="${esc(d.nome)}">${esc(d.partido || "")}${d.uf ? "-" + esc(d.uf) : ""}</option>`).join("");
   const folha = soma(D.map((d) => d.folha)), verba = soma(D.map((d) => d.verba));
   const comVerba = D.filter((d) => d.meses_verba), mesesV = soma(comVerba.map((d) => d.meses_verba));
   kpis("#i-kpis", [...(prev && rest > 0 ? [["Previsão até dezembro", "+" + curto(rest), `${E.ano} deve fechar em ${curto(T + rest)} (estimativa)`]] : []),
@@ -432,6 +441,9 @@ $("#f-uf").onchange = async (e) => { E.uf = e.target.value; try { localStorage.s
 $("#f-ano").onchange = (e) => { E.ano = e.target.value === "total" ? "total" : +e.target.value; irPara(E.pag); };
 ["#f-partido", "#f-ipca"].forEach((k) => ($(k).onchange = () => { E.lim = 30; E.limF = 50; render(); }));
 $("#f-busca").oninput = () => { E.lim = 30; render(); };
+$("#i-busca-form").onsubmit = (e) => { e.preventDefault(); const q = $("#i-busca").value.trim(); if (!q) return;
+  dados().then((D) => { const ex = D.find((d) => d.nome.toLowerCase() === q.toLowerCase());
+    if (ex) fichaDeputado(ex.id); else { $("#f-busca").value = q; E.lim = 30; irPara("deputados"); } }).catch(() => {}); };
 $("#f-q").oninput = () => { E.limF = 50; rFornecedores(); };
 $("#d-mais").onclick = () => { E.lim += 50; rDeputados(); };
 $("#f-mais").onclick = () => { E.limF += 100; rFornecedores(); };
