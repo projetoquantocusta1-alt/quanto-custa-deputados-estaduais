@@ -1,6 +1,6 @@
 # Auditoria automática — Deputados estaduais
 
-Gerado em: 2026-12-22 (pelo robô, ao fim da coleta)
+Gerado em: 2026-12-23 (pelo robô, ao fim da coleta)
 
 ## Resultado: ✅  TUDO BATE
 
@@ -12,7 +12,7 @@ _Nada. Nenhuma conta deixou de fechar._
 
 ## 🟡 Diferenças esperadas (normais, não são erro)
 
-- **todos · estornos** — 2445 nota(s) negativa(s) — devoluções/estornos, normais; já descontadas dos totais
+- **todos · estornos** — 2447 nota(s) negativa(s) — devoluções/estornos, normais; já descontadas dos totais
 
 ## 🟢 Checagens que passaram
 
