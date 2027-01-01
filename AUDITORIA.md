@@ -1,10 +1,10 @@
 # Auditoria automática — Deputados estaduais
 
-Gerado em: 2026-12-31 (pelo robô, ao fim da coleta)
+Gerado em: 2027-01-01 (pelo robô, ao fim da coleta)
 
 ## Resultado: ✅  TUDO BATE
 
-Conferidos: 20 combinações estado-ano, 1144 fichas, 1135 arquivos de notas.
+Conferidos: 23 combinações estado-ano, 1147 fichas, 1138 arquivos de notas.
 
 ## 🔴 Para investigar
 
@@ -16,7 +16,7 @@ _Nada. Nenhuma conta deixou de fechar._
 
 ## 🟢 Checagens que passaram
 
-- 20 de 20 combinações estado-ano sem nada na caixa vermelha
+- 23 de 23 combinações estado-ano sem nada na caixa vermelha
 - Cada deputado: total = folha (salário) + verba (cota)
 - Cada deputado: soma das categorias = verba
 - Cada deputado: soma das notas (uma a uma) = verba
